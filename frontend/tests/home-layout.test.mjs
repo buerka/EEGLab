@@ -106,7 +106,16 @@ test('the signal drifts on its own and avoids the masthead', () => {
   assert.match(field, /observer\.observe\(copy\)/);
   assert.match(field, /Math\.hypot\(delta,/);
   assert.doesNotMatch(field, /pointermove|pointerleave|pointercancel|mousemove|requestAnimationFrame/);
-  assert.match(field, /@media \(prefers-reduced-motion:no-preference\)\s*\{\s*g\s*\{[^}]*animation:signal-drift [^}]*infinite/);
+  assert.match(field, /@media \(prefers-reduced-motion:no-preference\)[^]*?svg\s*\{[^}]*animation:signal-drift [^}]*infinite/);
+  assert.doesNotMatch(field, /skewY|\bg\s*\{[^}]*animation:/);
+  assert.match(field, /toggleAttribute\("data-resting", entry.intersectionRatio < threshold\)/);
+  assert.match(field, /svg\[data-resting\]\s*\{ animation-play-state:paused/);
+});
+
+test('inactive and offscreen research graphics release their animation loops', () => {
+  const diagram = source('components/motion/ResearchDiagram3D.tsx');
+  assert.match(diagram, /reduceMotion \|\| !active \|\| !visible/);
+  assert.match(diagram, /key=\{reduced \? "static" : "animated"\}/);
 });
 
 test('the active topic uses a local marker', () => {

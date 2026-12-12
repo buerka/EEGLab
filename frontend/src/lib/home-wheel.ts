@@ -8,7 +8,7 @@ export function continuesGesture(
 }
 
 let frame = 0;
-const textAnimations = new Set<Animation>();
+const textAnimations = new Map<HTMLElement, Animation>();
 
 const textRows = [
   ".hero-eyebrow, .hero-line, .mentor-label, h2:not(.site-footer h2), .section-head .link",
@@ -32,30 +32,47 @@ function fadeWords(from: number, to: number, duration: number) {
     return box.top <= center && center < box.bottom;
   });
   const source = at(from), target = at(to);
-  if (!source || !target || source === target) return;
+  // Read all interrupted lines before cancelling. A reversal can land back in
+  // the same section before the viewport midpoint ever leaves it.
+  const previous = new Map<HTMLElement, Keyframe>();
+  for (const el of textAnimations.keys()) {
+    const { opacity, translate } = getComputedStyle(el);
+    previous.set(el, { opacity, translate });
+  }
+  clearWords();
+  if (!source || !target || (source === target && !previous.size)) return;
   const direction = Math.sign(to - from);
-  for (const section of [source, target]) {
+  const affected = new Set([source, target]);
+  for (const el of previous.keys()) {
+    const section = el.closest<HTMLElement>(".home-section");
+    if (section) affected.add(section);
+  }
+  for (const section of affected) {
     const entering = section === target;
     textRows.forEach((selector, row) => {
       const timing = wordTiming(entering, row, duration);
-      const visible = { opacity: 1, translate: "0 0", filter: "blur(0px)" };
-      const away = { opacity: 0, translate: `0 ${direction * (entering ? 22 : -14)}px`, filter: "blur(2px)" };
+      const visible = { opacity: 1, translate: "0 0" };
+      const away = { opacity: 0, translate: `0 ${direction * (entering ? 22 : -14)}px` };
       section.querySelectorAll<HTMLElement>(selector).forEach(el => {
         if (el.closest("[hidden]")) return;
-        const animation = el.animate(entering ? [away, visible] : [visible, away], {
-          ...timing,
+        const current = previous.get(el);
+        if (!current && (source === target || (section !== source && !entering))) return;
+        const animation = el.animate([current ?? (entering ? away : visible), entering ? visible : away], {
+          ...(current ? { delay: 0, duration: 260 } : timing),
           easing: entering ? "cubic-bezier(.21,.65,.32,1)" : "ease-in",
           fill: entering ? "backwards" : "both",
         });
-        textAnimations.add(animation);
-        if (entering) animation.onfinish = () => textAnimations.delete(animation);
+        textAnimations.set(el, animation);
+        if (entering) animation.onfinish = () => {
+          if (textAnimations.get(el) === animation) textAnimations.delete(el);
+        };
       });
     });
   }
 }
 
 function clearWords() {
-  for (const effect of textAnimations) effect.cancel();
+  for (const effect of textAnimations.values()) effect.cancel();
   textAnimations.clear();
 }
 
@@ -67,25 +84,26 @@ function stopGlide() {
 
 // The duration is bounded even when a rail click crosses the whole page.
 function glide(top: number, reduced: boolean) {
-  stopGlide();
+  cancelAnimationFrame(frame);
   const from = window.scrollY;
   const duration = Math.abs(top - from) > innerHeight * 1.5 ? 580 : 460;
-  const start = performance.now();
   if (reduced) {
+    stopGlide();
     window.scrollTo({top, behavior:"instant"});
     return;
   }
   fadeWords(from, top, duration);
+  const start = performance.now();
   function tick(time: number) {
     const t = Math.min(1, Math.max(0, (time-start) / duration));
-    const progress = t*t*t*(10 + t*(-15 + 6*t));
+    const progress = t*t*(3 - 2*t);
     window.scrollTo({top:from + (top-from)*progress, behavior:"instant"});
     if (t === 1) {
       // Release the departed section immediately. Its next appearance may be native scroll.
-      for (const animation of textAnimations) {
+      for (const [el, animation] of textAnimations) {
         if (animation.effect?.getTiming().fill === "both") {
           animation.cancel();
-          textAnimations.delete(animation);
+          textAnimations.delete(el);
         }
       }
     }

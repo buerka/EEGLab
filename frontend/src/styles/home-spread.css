@@ -2,12 +2,12 @@
 .chapter-rail { position:fixed; right:clamp(8px,1.45vw,30px); top:50%; transform:translateY(-50%); z-index:80; display:grid }
 .sn-dot { display:flex; position:relative; width:40px; height:36px; align-items:center; justify-content:flex-end; border:none; padding:0; background:none; color:#242425; cursor:pointer }
 .sn-label { position:absolute; right:44px; white-space:nowrap; background:var(--canvas); padding:5px 10px; font-size:13px; pointer-events:none; opacity:0 }
-.sn-track { width:16px; height:2px; background:#bcbcb9; position:relative }
-.sn-dot:is(.active,:hover,:focus-visible) .sn-track { width:32px }
+.sn-track { width:32px; height:2px; background:#bcbcb9; position:relative; transform-origin:right; transform:scaleX(.5) }
+.sn-dot:is(.active,:hover,:focus-visible) .sn-track { transform:scaleX(1) }
 .sn-indicator { position:absolute; inset:0; background:currentColor }
 .sn-dot:is(:hover,:focus-visible) .sn-label { opacity:1 }
 @media(prefers-reduced-motion:no-preference) {
-  .sn-track { transition:width .22s ease }
+  .sn-track { transition:transform .22s ease }
   .sn-label { transition:opacity .16s ease }
 }
 @media(max-width:960px), (max-height:350px) { .chapter-rail { display:none } }

@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { wordTiming } from '../src/lib/home-wheel.ts';
+import { goToSection, wordTiming } from '../src/lib/home-wheel.ts';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -52,4 +52,39 @@ test('homepage always starts chapter navigation regardless of query parameters',
   assert.match(source('pages/index.astro'), /enableHomeWheel\(\);/);
   assert.match(code, /addEventListener\("wheel"/);
   assert.doesNotMatch(code, /freeScroll|dataset\.reading/);
+});
+
+test('reversing before the midpoint resumes the partially faded title without a flash', () => {
+  const frames = [];
+  const title = {
+    closest: () => null,
+    animate(keyframes, options) {
+      frames.push({ keyframes, options });
+      return { cancel() {} };
+    },
+  };
+  const section = (top, items) => ({
+    getBoundingClientRect: () => ({ top: top - scrollY, bottom: top + 900 - scrollY }),
+    querySelectorAll: selector => selector.includes('.hero-line') ? items : [],
+  });
+  const home = section(0, [title]), advisor = section(900, []);
+  const midway = { opacity: '0.52', translate: '0px -6px' };
+  const globals = {
+    window: { scrollY: 0, scrollTo() {} }, scrollY: 0, innerHeight: 900,
+    document: { getElementById: () => null, querySelectorAll: () => [home, advisor] },
+    getComputedStyle: () => midway, requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+  };
+  Object.assign(globalThis, globals);
+  try {
+    goToSection(advisor, false);
+    globalThis.scrollY = window.scrollY = 260;
+    goToSection(home, false);
+    assert.equal(frames.length, 2);
+    assert.deepEqual(frames[1].keyframes[0], midway);
+    assert.equal(frames[1].keyframes[1].opacity, 1);
+    assert.equal(frames[1].options.delay, 0);
+    goToSection(home, true);
+  } finally {
+    for (const key of Object.keys(globals)) delete globalThis[key];
+  }
 });

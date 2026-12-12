@@ -58,9 +58,9 @@ export const SCHEMATIC_META = [
 
 export function ResearchDiagram3D({ index, active = true, instant = false }: ResearchDiagram3DProps) {
   const reduceMotion = useSafeReducedMotion();
-  const reduced = instant || reduceMotion;
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const visible = useInView(stageRef, { amount: 0.5 });
+  const visible = useInView(stageRef);
+  const reduced = instant || reduceMotion || !active || !visible;
   const glowRef = useRef<HTMLDivElement | null>(null);
 
   const ptrX = useMotionValue(0);
@@ -69,7 +69,7 @@ export function ResearchDiagram3D({ index, active = true, instant = false }: Res
   const rotX = useSpring(useTransform(ptrY, [-1, 1], [5, -5]), SPRING.gentle);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || e.pointerType !== "mouse") return;
+    if (reduced || e.pointerType !== "mouse") return;
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return;
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -125,7 +125,7 @@ export function ResearchDiagram3D({ index, active = true, instant = false }: Res
         ? { initial: false }
         : {
             initial: { pathLength: 0.04, opacity: 0.2 },
-            animate: active && visible ? { pathLength: 1, opacity: 1 } : { pathLength: 0.04, opacity: 0.2 },
+            animate: { pathLength: 1, opacity: 1 },
             transition: drawTransition(delay, dur),
           };
 
@@ -444,6 +444,8 @@ export function ResearchDiagram3D({ index, active = true, instant = false }: Res
       {/* True CSS 3D preserve-3d layered scene */}
       <div className="optical-3d-viewport" aria-hidden="true">
         <motion.div
+          // Unmount looping SVG animations on exit, retaining a static diagram.
+          key={reduced ? "static" : "animated"}
           className="optical-3d-rig"
           style={
             reduced

@@ -1,21 +1,22 @@
 ---
 // Abstract signal envelopes, drawn once at build time. No measurement data.
-const bands = Array.from({ length: 33 }, (_, i) => {
-  const t = i / 32;
+const intervals = 22;
+const bands = Array.from({ length: intervals + 1 }, (_, i) => {
+  const t = i / intervals;
   const phase = Math.sin(t * Math.PI);
   const summit = 1190 + 170*t;
-  const peak = 24 + 138*t - 35*phase;
+  const peak = 76 + 102*t - 26*phase;
   return [
     'M -80 ' + (220 + 36*t),
     'C 155 ' + (158 + 116*t) + ' 320 ' + (276 - 89*t) + ' 532 ' + (247 - 45*t),
     'C 904 ' + (192 + 108*t) + ' ' + (summit-216) + ' ' + peak + ' ' + summit + ' ' + peak,
-    'C ' + (summit+134) + ' ' + peak + ' 1440 ' + (183 - 140*t) + ' 1550 ' + (164 - 92*t),
+    'C ' + (summit+134) + ' ' + peak + ' 1440 ' + (193 - 104*t) + ' 1550 ' + (182 - 73*t),
   ].join(' ');
 });
 ---
 <svg data-signal viewBox="0 0 1440 290" preserveAspectRatio="none" aria-hidden="true" fill="none">
   <g stroke="currentColor">
-    {bands.map((d,i) => <path d={d} stroke-opacity={0.24 + 0.42 * Math.abs(i-16)/16}
+    {bands.map((d,i) => <path d={d} stroke-opacity={0.24 + 0.42 * Math.abs(2*i/intervals - 1)}
       stroke-width="0.8" vector-effect="non-scaling-stroke" />)}
   </g>
 </svg>
@@ -23,12 +24,13 @@ const bands = Array.from({ length: 33 }, (_, i) => {
   svg { width:100%; height:clamp(152px,18vw,280px); display:block; color:#706b60; overflow:visible }
   @media (max-width:700px) { svg { width:122%; max-width:none; margin-left:-11% } }
   @media (prefers-reduced-motion:no-preference) {
-    g { transform-origin:35% 65%; animation:signal-drift 12s ease-in-out infinite }
+    /* Move the composited surface, not the geometry of each non-scaling stroke. */
+    svg { animation:signal-drift 6s ease-in-out infinite alternate }
+    svg[data-resting] { animation-play-state:paused }
   }
   @keyframes signal-drift {
-    0%, 100% { transform:translateY(1.5px) skewY(.12deg) }
-    33% { transform:translateY(-2px) skewY(.03deg) }
-    66% { transform:translateY(.5px) skewY(-.16deg) }
+    from { transform:translate3d(0,-.48%,0) }
+    to { transform:translate3d(0,.48%,0) }
   }
 </style>
 
@@ -45,7 +47,7 @@ const bands = Array.from({ length: 33 }, (_, i) => {
       const box = field!.getBoundingClientRect();
       if (!box.height) return;
       const bottom = Math.max(...Array.from(copy.children, el => el.getBoundingClientRect().bottom));
-      const floor = (bottom + 18 - box.top) * 290 / box.height;
+      const floor = (bottom + 18 - box.top) * 290 / box.height + 3;
       for (const {path, base} of traces) {
         path.setAttribute("d", base.replace(/(-?[0-9.]+) (-?[0-9.]+)/g, (pair, x, y) => {
           if (Number(x) > 904) return pair;
@@ -58,6 +60,12 @@ const bands = Array.from({ length: 33 }, (_, i) => {
     const observer = new ResizeObserver(fitSignal);
     observer.observe(copy);
     observer.observe(field);
-    fitSignal();
+    if ("IntersectionObserver" in window) {
+      // A strip behind the fixed header still intersects on the advisor page.
+      const threshold = 0.25;
+      new IntersectionObserver(([entry]) => {
+        entry.target.toggleAttribute("data-resting", entry.intersectionRatio < threshold);
+      }, { threshold }).observe(field);
+    }
   }
 </script>
