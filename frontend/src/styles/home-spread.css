@@ -1,0 +1,144 @@
+/* Short lines mark the current section in the right gutter. */
+.chapter-rail { position:fixed; right:clamp(8px,1.45vw,30px); top:50%; transform:translateY(-50%); z-index:80; display:grid }
+.sn-dot { display:flex; position:relative; width:40px; height:36px; align-items:center; justify-content:flex-end; border:none; padding:0; background:none; color:#242425; cursor:pointer }
+.sn-label { position:absolute; right:44px; white-space:nowrap; background:var(--canvas); padding:5px 10px; font-size:13px; pointer-events:none; opacity:0 }
+.sn-track { width:16px; height:2px; background:#bcbcb9; position:relative }
+.sn-dot:is(.active,:hover,:focus-visible) .sn-track { width:32px }
+.sn-indicator { position:absolute; inset:0; background:currentColor }
+.sn-dot:is(:hover,:focus-visible) .sn-label { opacity:1 }
+@media(prefers-reduced-motion:no-preference) {
+  .sn-track { transition:width .22s ease }
+  .sn-label { transition:opacity .16s ease }
+}
+@media(max-width:960px), (max-height:350px) { .chapter-rail { display:none } }
+#main-content .home-section[id] { scroll-margin-top:0 }
+#hero .hero-eyebrow { font-size:15px; letter-spacing:.11em }
+#hero .hero-line { padding:0 .12em .04em }
+#hero .hero-en-title { padding-inline:.2em }
+#hero .home-hero-copy { padding-top:0 }
+#main-content .home-section h2 { font-size:clamp(28px,2.75vw,44px); letter-spacing:-.035em }
+.spread-lead { margin:12px 0 0; color:var(--text-2); font-size:16px; max-width:41em; line-height:1.7 }
+#advisor .mentor-story { grid-template-columns:minmax(0,32%) minmax(0,1fr); gap:6% }
+#advisor #mentor-name { font-size:clamp(38px,3.8vw,60px) }
+#advisor img { max-height:55vh; object-fit:contain }
+.mentor-story p { font-size:clamp(15px,1.18vw,18px); margin:18px 0; line-height:1.82 }
+.mentor-numbers { display:grid; grid-template-columns:repeat(4,1fr); border-block:1px solid var(--border); padding:18px 0; margin:22px 0 }
+.mentor-numbers div { display:flex; flex-direction:column-reverse; gap:4px }
+.mentor-numbers dt { font-size:13px; color:var(--text-2) }
+.mentor-numbers dd { margin:0; font-size:clamp(24px,2.4vw,36px); letter-spacing:-.04em; font-weight:550 }
+#research .research-panel-tags { display:flex; flex-wrap:wrap; font-size:13px }
+#research .rw-tab-titles strong { font-size:15px }
+#research .panel-desc { font-size:16px; line-height:1.85 }
+#papers .paper-body strong { font-size:clamp(17px,1.38vw,22px) }
+#papers .paper-ed-link { padding-block:clamp(22px,4vh,46px) }
+#about .scene-link { display:flex; justify-content:end; margin-top:28px }
+#team .team-contact-sheet { max-width:none }
+@media(min-width:961px) {
+  #lab .lab-stage-grid { grid-template-columns:54% minmax(0,1fr); gap:16px 5%; align-content:center; grid-template-rows:auto auto }
+  #lab .hero-science { grid-row:1/3; padding:0; width:96% }
+  #lab .lab-stage-media { display:grid; grid-template-columns:39% 1fr; align-items:center; gap:4px 18px; width:100%; align-self:end }
+  #lab .lab-media-viewport { grid-row:1/3; aspect-ratio:1.22 }
+  #lab .lab-media-caption { display:grid; gap:4px; align-self:end; font-size:12px }
+  #lab .lab-media-provenance { align-self:start; font-size:12px; line-height:1.55 }
+  #lab .lab-stage-info { align-self:start; border-top:1px solid var(--border); padding-top:14px }
+  #lab .lab-stage-copy > * { margin-block:0 8px }
+  #lab .lab-stage-actions { margin-top:16px }
+}
+@media(max-height:760px) and (min-width:961px) {
+  #main-content .home-section .section-head { margin-bottom:14px }
+  #lab .lab-media-viewport { max-height:110px }
+  #lab .lab-stage-grid { gap:8px 5% }
+  #lab .lab-stage-info { padding-top:8px }
+  #lab .lab-showcase-bar { padding-top:10px }
+  #lab .lab-stage-desc { font-size:15px; line-height:1.65 }
+  #lab .lab-stage-copy > * { margin-block:0 5px }
+  .mentor-story p { margin:12px 0; line-height:1.72 }
+  .mentor-numbers { margin:14px 0; padding:12px 0 }
+  #about .wall-row:not(.reverse) img { height:125px }
+  #research .spread-lead { margin-top:6px; font-size:14px; max-width:52em }
+}
+@media(max-width:960px) {
+  #advisor .mentor-story { gap:22px; grid-template-columns:28% 1fr }
+  .mentor-numbers { grid-template-columns:1fr 1fr; gap:10px }
+  #lab .lab-stage-grid { grid-template-columns:1fr }
+  #lab .hero-science { max-width:500px; margin:0 auto }
+}
+@media(max-width:700px) {
+  #hero .hero-eyebrow { font-size:13px }
+  #hero .hero-statement { max-width:21em; font-size:15px }
+  #advisor .mentor-story { grid-template-columns:1fr }
+  #advisor .mentor-story img { width:145px }
+  .mentor-story p { margin:12px 0; font-size:15px }
+  .mentor-numbers { padding:10px 0; margin:12px 0 }
+  .spread-lead { font-size:14px }
+  #main-content .home-section h2 { font-size:24px }
+  #papers .paper-ed-link { padding-block:18px }
+}
+
+@media(min-width:961px) and (max-height:690px) {
+  #about .scene-link { margin-top:12px }
+  #about .wall-row:not(.reverse) img { height:106px }
+  #about .wall-controls { margin-top:8px }
+  #lab .hero-science { max-width:calc(72vh - 22px); justify-self:center }
+  #lab .lab-stage-grid { grid-template-columns:48% 1fr; column-gap:4% }
+  #lab .lab-stage-actions { margin-top:10px }
+  #main-content #lab.home-section { padding-block:12px }
+}
+
+/* Text occupies the quiet side of the signal, leaving the rising crest clear. */
+#hero .home-hero-grid { position:relative; min-height:calc(100svh - var(--nav-h)); display:flex; align-items:center }
+#hero .home-hero-copy {
+  position:relative; z-index:1; text-align:left; justify-items:start;
+  padding:0 0 12vh max(var(--gutter), (100% - var(--content)) / 2);
+}
+#hero .hero-line { margin-left:-.16em }
+#hero .hero-en-line { margin-left:.26em }
+#hero h1 { font-size:clamp(62px,min(8vw,13vh),196px) }
+#hero .hero-statement { max-width:23em; font-size:clamp(16px,1.23vw,28px); text-wrap:pretty }
+#hero .mast-links { display:flex; align-items:center; margin-top:clamp(16px,3.2vh,44px); font-size:clamp(14px,1vw,22px) }
+#hero .mast-links a { padding-block:9px; text-underline-offset:6px; text-decoration:none }
+#hero .mast-links a:hover { text-decoration:underline }
+#hero .mast-links a + a::before { content:""; display:inline-block; height:.8em; margin-inline:1.2em; border-left:1px solid #bcbab4 }
+#hero svg[data-signal] { position:absolute; inset:10% 0 auto; margin:0; height:91%; width:100%; color:#615f59 }
+#main-content #admission .join-monolith { padding-inline:0; border:none }
+#main-content #admission .join-copy h2 { font-size:clamp(32px,3.6vw,78px) }
+#main-content #admission .join-desc { font-size:clamp(16px,1.18vw,24px) }
+@media(min-width:961px) and (max-height:660px) {
+  #hero .home-hero-grid { min-height:max(470px, calc(100svh - var(--nav-h))) }
+  #hero .mast-links { margin-top:10px }
+}
+@media(max-width:960px) {
+  #main-content section.home-section[id]:not(#hero), #main-content section#admission.home-section[id] {
+    min-height:auto; padding-block:clamp(26px,6vw,46px);
+  }
+  #hero, #hero .home-hero-grid { min-height:auto }
+  #hero .home-hero-copy { padding:clamp(54px,10svh,96px) var(--gutter) clamp(180px,42vw,290px) }
+  #hero h1 { font-size:clamp(44px,14vw,98px) }
+  #hero .hero-en-title { font-size:clamp(19px,6.1vw,36px) }
+  #hero .hero-statement { font-size:15px; max-width:21em }
+  #hero svg[data-signal] { inset:auto auto 0 -24%; width:130%; height:clamp(180px,47vw,305px) }
+  #admission .join-monolith { padding-block:8px }
+  #main-content #admission .join-copy h2 { font-size:28px }
+}
+@media(min-width:1600px) {
+  #advisor .mentor-story { grid-template-columns:minmax(0,min(31%,40vh)) minmax(0,1fr) }
+  #advisor .mentor-story p, #research .panel-desc, #lab .lab-stage-info p, #papers .paper-body strong,
+  #research .rw-tab-titles strong, .spread-lead { font-size:clamp(17px,1.12vw,29px) }
+  #main-content .home-section h2 { font-size:clamp(44px,2.6vw,86px) }
+  #research .rw-tab-inner { padding-block:clamp(12px,1.5vh,32px) }
+  #lab .hero-science { max-width:85vh }
+}
+
+#main-content section#admission.home-section[id] { padding-bottom:0; gap:clamp(22px,5vh,80px) }
+#main-content #admission .site-footer { width:100% }
+#main-content #admission .site-footer h2 { font-size:clamp(13px,.9vw,21px); margin:0 0 .9rem; letter-spacing:.06em }
+@media(min-width:961px) {
+  #main-content #admission .join-monolith { padding-block:0 }
+  #main-content #admission .footer-grid { padding-bottom:clamp(24px,5vh,64px) }
+  #main-content #admission .footer-nav ul { grid-template-columns:repeat(2,max-content); gap:.65em 1.4em }
+}
+@media(min-width:1800px) {
+  #main-content #admission .site-footer { font-size:clamp(16px,.88vw,22px) }
+  #main-content .home-section :is(.btn,.link,.team-member-meta strong,.lab-topic-pill,.paper-index) { font-size:clamp(15px,.85vw,22px) }
+  #main-content #advisor .mentor-numbers dd { font-size:clamp(36px,2vw,62px) }
+}

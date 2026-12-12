@@ -1,4 +1,12 @@
-# 金牛湖脑机实验室网站
+# 严颖课题组与金牛湖脑机实验室
+
+统一站包含 13 个内容页和 404 页面。首页桌面滚轮按章节切换，触摸和内页保留原生连续滚动。首页的波纹自动轻微起伏，系统开启减弱动态时保持静止。详见[交互规范](docs/design-guidelines.md)。
+
+研究方向页连接七个方向和五个脑机接口专题。论文目录默认使用 `/api/group/papers`，原实验室接口 `/api/papers` 继续保留。参见[论文目录说明](docs/publications-platform.md)。
+
+使用 Node.js 22.21.1。在仓库根目录执行 `npm --prefix frontend ci` 和 `npm run dev` 启动前端。安装后端开发依赖后，可运行 `npm run test:frontend`、`npm run test:backend`、`npm run build` 和 `python scripts/check_deployment.py` 检查本地交付内容。
+
+## 原实验室站点记录
 
 南京信息工程大学金牛湖脑机实验室网站，正式地址：**[eeg.yanyinglab.cn](https://eeg.yanyinglab.cn)**。
 

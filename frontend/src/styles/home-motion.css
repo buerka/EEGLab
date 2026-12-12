@@ -1,0 +1,155 @@
+/* Keep panel contents mounted so a reversal starts at the current height. */
+.honor-panel { display:grid; grid-template-rows:1fr }
+.honor-panel[aria-hidden=true] { grid-template-rows:0fr; opacity:0 }
+.honor-panel > div { min-height:0; overflow:hidden }
+
+/* Lazy images share one viewport. Only the selected plate is accessible. */
+#lab .lab-media-frame { position:absolute; inset:0; z-index:1 }
+#lab .lab-media-frame[aria-hidden=true] { display:none }
+
+@keyframes film-arrival {
+  from { opacity:0; translate:24px 22px; scale:.94 }
+  to { opacity:1; translate:0 0; scale:1 }
+}
+@keyframes lab-select { from { opacity:0; transform:scaleX(.85) } }
+@keyframes draw-rule { from { scale:0 1 } }
+
+
+@media (prefers-reduced-motion:no-preference) {
+  #hero .hero-eyebrow-rule, #lab .film-caption-rule {
+    transform-origin:left;
+    animation:draw-rule 480ms 60ms var(--ease-out) backwards;
+  }
+  #lab .film-caption-rule { animation-delay:380ms }
+  #hero .hero-line > span { animation:none }
+  #hero .hero-letter {
+    display:inline-block;
+    animation:letter-arrival 580ms calc(45ms + var(--order) * 48ms) var(--ease-out) backwards;
+  }
+  #hero .hero-en-line > span { animation:line-arrival 420ms 180ms ease-out backwards }
+  #lab .lab-media-frame[aria-hidden=false] { animation:topic-enter 300ms var(--ease-out) backwards }
+  #lab :is(.lab-topic-pill-bg,.lab-mode-pill) { animation:lab-select 220ms var(--ease-out) backwards }
+  #lab .science-film-perspective { animation:film-arrival 730ms 120ms var(--ease-out) backwards }
+  #lab .film-caption-copy { animation:editorial-settle 450ms 300ms var(--ease-out) backwards }
+
+  .honor-panel { transition:grid-template-rows 320ms var(--ease-out), opacity 210ms ease-out }
+  .honor-panel[aria-hidden=true] { transition-duration:320ms, 110ms }
+  .honor-acc-detail { transition:translate 320ms var(--ease-out) }
+  .honor-panel[aria-hidden=true] .honor-acc-detail { translate:0 -8px }
+
+  #navbar[data-home=true] #nav-links a::after { transform-origin:left; transition:transform 190ms var(--ease-out) }
+  #main-content :is(.btn,.lab-topic-pill,.lab-mode-btn,.panel-step-btn), #navbar .nav-cta {
+    transition:scale 150ms var(--ease-out), color 160ms, background-color 160ms, border-color 160ms;
+  }
+  #main-content :is(.btn,.lab-topic-pill,.lab-mode-btn,.panel-step-btn):active, #navbar .nav-cta:active { scale:.965 }
+}
+
+/* Read section visibility without moving the document or its scroll position. */
+@keyframes content-pass {
+  0% { translate:0 var(--travel,16px) }
+  20%,80% { translate:none }
+  100% { translate:0 calc(-1 * var(--travel,16px)) }
+}
+/* Fade the complete foreground once, including the film and controls.
+   Entry/exit ranges keep tall content fully opaque during internal scrolling. */
+@keyframes edge-fade {
+  entry 0%, exit 100% { opacity:0 }
+  entry 82%, exit 18% { opacity:1 }
+}
+/* Touch scrolling can stop between chapters. Keep partially visible text legible. */
+@media (max-width:960px) {
+  @keyframes edge-fade {
+    entry 0%, exit 100% { opacity:.22 }
+    entry 24%, exit 76% { opacity:1 }
+  }
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    #main-content .home-section { view-timeline:--visibility block }
+    #main-content .home-section > :is(.wrap,.home-hero-grid,.site-footer),
+    #main-content #about > astro-island > .parallax-wall-container {
+      transition:none;
+      animation:edge-fade auto linear both;
+      animation-timeline:--visibility;
+    }
+  }
+  /* Native touch scrolling has no timed chapter glide. Fade the lines at the viewport edges. */
+  @media (max-width:960px) and (prefers-reduced-motion:no-preference) {
+    #main-content .home-section :is(h2,.spread-lead,.mentor-story p,.paper-body,.join-desc,.lab-stage-info) {
+      animation:line-pass auto linear both;
+      animation-timeline:view(block);
+    }
+  }
+  @media (min-width:1024px) and (min-height:660px) and (prefers-reduced-motion:no-preference) {
+    #main-content :is(#about,.home-section [data-reveal],.intro-statement,.intro-body) {
+      transition:none; transform:none; opacity:1; clip-path:none;
+    }
+    #main-content :is(.philosophy-pillars,.advisor-honors-box,.research-panels,.lab-stage-grid,
+        .wall-row.reverse,.paper-editorial-list,.team-contact-sheet,.join-actions) { --travel:28px }
+    #main-content :is(.home-hero-copy,.philosophy-top,.intro-statement,.intro-body,.philosophy-pillars,
+        .advisor-profile-col,.advisor-honors-box,.section-head,.research-selector-wrap,.research-panels,
+        .lab-header-grid,.lab-stage-grid,.wall-row,.papers-grid header,.paper-editorial-list,
+        .team-story,.team-contact-sheet,.join-header-row,.join-quote-band,.join-actions) {
+      animation:content-pass auto linear both;
+      animation-timeline:--visibility;
+    }
+  }
+}
+
+@keyframes line-pass {
+  0%,100% { opacity:.12 }
+  18%,78% { opacity:1 }
+}
+@keyframes line-arrival {
+  from { opacity:0; translate:0 8px }
+}
+@keyframes letter-arrival {
+  from { translate:0 95%; opacity:0; filter:blur(7px) }
+  65% { filter:blur(0) }
+}
+@keyframes focus-in {
+  from { opacity:0; translate:0 calc(var(--turn-direction,1) * 8px) }
+  to { opacity:1; translate:none }
+}
+@keyframes roll-in {
+  from { translate:0 calc(var(--turn-direction) * 105%); filter:blur(3px); opacity:.15 }
+  to { translate:0 0; filter:blur(0); opacity:1 }
+}
+@keyframes roll-out {
+  to { translate:0 calc(var(--turn-direction) * -105%); filter:blur(3px); opacity:0 }
+}
+.turn-digit { display:inline-grid; vertical-align:bottom; overflow:hidden }
+.turn-digit > span { grid-area:1/1 }
+.turn-old { display:none }
+@media (hover:hover) and (pointer:fine) {
+  .honor-acc-trigger[aria-expanded=false]:hover,
+  #research .research-selector button.rw-tab:not(.is-active):hover,
+  #lab :is(.lab-topic-pill,.lab-mode-btn):not(.is-active):hover {
+    background:rgb(40 40 44 / .085); border-radius:6px;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .honor-acc-trigger { transition:background-color 150ms ease-out }
+  .honor-acc-title { transition:translate 200ms var(--ease-out) }
+  .honor-acc-trigger:is(:hover,:focus-visible) .honor-acc-title { translate:4px 0 }
+  .honor-panel .honor-acc-detail { transition:translate 320ms var(--ease-out),filter 230ms ease-out }
+  .honor-panel[aria-hidden=true] .honor-acc-detail { filter:blur(3px) }
+
+  [data-change=forward] { --turn-direction:1 }
+  [data-change=back] { --turn-direction:-1 }
+  :is([data-change=forward],[data-change=back]) .turn-old {
+    display:block; animation:roll-out 210ms var(--ease-out) both;
+  }
+  :is([data-change=forward],[data-change=back]) .turn-new {
+    animation:roll-in 290ms var(--ease-out) both;
+  }
+  /* Move both lines as one strip. The previous string never enters the live region. */
+  #lab .lab-stage-copy:not([data-change=initial]) > :is(h3,.lab-stage-sub,.lab-stage-desc,.lab-stage-tags),
+  #research :is([data-change=forward],[data-change=back]) .research-panel-copy :is(.panel-title-lockup h3,.panel-desc,.research-panel-tags) {
+    animation:focus-in 280ms var(--ease-out) backwards;
+  }
+  #lab .lab-stage-copy:not([data-change=initial]) > :is(.lab-stage-desc,.lab-stage-tags),
+  #research :is([data-change=forward],[data-change=back]) .research-panel-copy :is(.panel-desc,.research-panel-tags) {
+    animation-delay:48ms;
+  }
+}

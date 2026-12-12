@@ -1,0 +1,67 @@
+#lab .film-corner-link { background:var(--bg-travertine); border-radius:50% }
+#lab .film-corner-link:hover { background:var(--ink-accent); color:white }
+#admission .join-monolith { position:relative }
+#main-content .home-section .kicker { letter-spacing:.12em }
+#advisor .honor-acc-surface { border-left-color:var(--ink-accent); border-radius:0 9px 9px 0 }
+#papers .paper-hover-bg { background:#dcdcdc }
+#lab .lab-media-viewport { border-radius:12px }
+
+.film-expand {
+  position:absolute;
+  inset:0;
+  z-index:3;
+  background:none;
+  border:0;
+  display:flex;
+  align-items:flex-start;
+  justify-content:flex-start;
+  padding:16px;
+  cursor:zoom-in;
+}
+.film-expand span, .cinema-caption button {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:white;
+  font:500 13px/1.2 var(--font-sans);
+  padding:11px 15px;
+  background:#201b18c9;
+  backdrop-filter:blur(14px);
+  border:1px solid #ffffff50;
+  border-radius:99px;
+}
+.film-expand:focus-visible { outline:3px solid var(--ink-accent); outline-offset:-4px }
+.film-expand:disabled { display:none }
+html:has(.film-cinema[open]) { overflow:hidden; scrollbar-gutter:stable }
+.film-cinema {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:min(94vw,138dvh,1440px);
+  max-width:none;
+  max-height:98dvh;
+  border:none;
+  border-radius:16px;
+  padding:0;
+  background:#201d1b;
+  color:#f8f8f8;
+  box-shadow:0 32px 100px #0d0d0d4d;
+}
+.film-cinema::backdrop { background:#181818b8; backdrop-filter:blur(18px) }
+.film-cinema video { display:block; width:100%; aspect-ratio:16/9; background:#171514 }
+.cinema-caption { display:flex; align-items:center; justify-content:space-between; padding:10px 16px 10px 22px; font-size:14px }
+.cinema-caption button { cursor:pointer; min-height:44px; padding:0 16px }
+.cinema-caption button span { font-size:21px }
+.cinema-caption button:is(:hover,:focus-visible) { background:var(--ink-accent) }
+
+@media (max-width:1023px) {
+  .cinema-caption { padding:8px 10px; font-size:12px }
+  .film-expand { padding:10px }
+  .film-expand span { font-size:11px; padding:8px 10px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .film-expand span { transition:transform 280ms var(--ease-out), background 180ms }
+  .film-expand:is(:hover,:focus-visible) span { transform:translateY(-4px); background:var(--ink-accent) }
+  .film-cinema[open]::backdrop { animation:cinema-dim 400ms ease-out }
+}
+@keyframes cinema-dim { from { opacity:0 } }
