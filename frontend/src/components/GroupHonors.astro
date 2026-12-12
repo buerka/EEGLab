@@ -1,0 +1,15 @@
+---
+import { honors } from "../data/group";
+---
+
+<ol class="group-honors">
+  {honors.map((h) => (
+    <li>
+      <time class="tnum">{h.year}</time>
+      <div>
+        <h4>{h.title}</h4>
+        <p>{h.detail}</p>
+      </div>
+    </li>
+  ))}
+</ol>

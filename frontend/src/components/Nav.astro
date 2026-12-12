@@ -1,270 +1,366 @@
 ---
-interface Props {
-  active?: string;
-}
-const { active } = Astro.props;
-const path = Astro.url.pathname;
-const isResearch    = path.startsWith('/research');
-const isTeam        = path === '/team';
-const isAchievements = path === '/achievements' || active === 'achievements';
-const isContact     = path === '/contact';
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isHome = path === "/";
+const links = [
+  { href: "/about", label: "关于我们", en: "About" },
+  { href: "/research", label: "研究方向", en: "Research" },
+  { href: "/team", label: "团队成员", en: "People" },
+  { href: "/achievements", label: "科研成果", en: "Publications" },
+  { href: "/join", label: "招生与加入", en: "Join us" },
+  { href: "/contact", label: "联系交流", en: "Contact", cta: true },
+];
 ---
 
-<nav id="navbar">
-  <div class="nav-left">
-    <a href="/" class="nav-brand" aria-label="金牛湖脑机实验室">
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" class="nav-logo-svg">
-        <rect x="1" y="10" width="20" height="1.4" rx="0.7" fill="currentColor" opacity="0.3"/>
-        <path d="M1 10 Q4 4 8 10 Q11 16 14 10 Q18 4 21 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-      </svg>
-      <span class="nav-brand-text">金牛湖脑机</span>
-    </a>
-    <span id="nav-section-badge" class="nav-section-badge" aria-live="polite"></span>
-    <div class="nav-unis">
-      <a href="https://www.nuist.edu.cn" target="_blank" rel="noopener noreferrer">
-        <img src="/images/nuist-logo.webp" alt="南京信息工程大学" class="nav-uni-logo nuist" />
-      </a>
-      <a href="https://www.ahjzu.edu.cn" target="_blank" rel="noopener noreferrer">
-        <img src="/images/ahjzu-logo.webp" alt="安徽建筑大学" class="nav-uni-logo ahjzu" />
+<a class="skip-link" href="#main-content">跳转至正文</a>
+<nav id="navbar" aria-label="主导航" data-home={isHome ? "true" : "false"}>
+  <div class="nav-inner">
+    <div class="nav-left">
+      <a class="nav-brand" href="/" aria-label="严颖课题组首页">
+        <span class="nav-wordmark">严颖课题组</span>
+        <span class="nav-brand-sep" aria-hidden="true"></span>
+        <span class="nav-brand-sub" lang="en">Yan Ying Research Group</span>
       </a>
     </div>
-  </div>
 
-  <div class="nav-right">
     <ul class="nav-links" id="nav-links">
-      <li><a href="/research" data-section="research" class:list={[{ active: isResearch }]}>研究方向</a></li>
-      <li><a href="/team" data-section="team" class:list={[{ active: isTeam }]}>团队成员</a></li>
-      <li><a href="/achievements" data-section="papers" class:list={[{ active: isAchievements }]}>科研成果</a></li>
-      <li><a href="/contact" data-section="contact" class="nav-cta" class:list={[{ active: isContact }]}>联系我们</a></li>
+      {links.map((link, i) => (
+        <li style={`--i:${i}`}>
+          <a
+            href={link.href}
+            class:list={[{ "nav-cta": link.cta }]}
+            aria-current={path === link.href || path.startsWith(link.href + "/") ? "page" : undefined}
+          >
+            <span>{link.label}</span>
+            {link.cta && <span class="nav-cta-arrow" aria-hidden="true">↗</span>}
+            <small lang="en">{link.en}</small>
+          </a>
+        </li>
+      ))}
     </ul>
 
-      <button class="nav-toggle" id="nav-toggle" aria-label="菜单">
-      <span></span><span></span>
+    <button class="nav-toggle" id="nav-toggle" aria-label="菜单" aria-expanded="false" aria-controls="nav-links">
+      <span></span>
+      <span></span>
     </button>
   </div>
 </nav>
 
 <script>
-  const navbar = document.getElementById('navbar')!;
-  window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 40);
-  }, { passive: true });
-
-  // Also listen on #fp-container if it exists (fullpage scroll)
-  document.addEventListener('DOMContentLoaded', () => {
-    const fp = document.getElementById('fp-container');
-    if (fp) {
-      fp.addEventListener('scroll', () => {
-        navbar.classList.toggle('scrolled', fp.scrollTop > 40);
-      }, { passive: true });
+  const navbar = document.getElementById("navbar")!;
+  const toggle = document.getElementById("nav-toggle")!;
+  const links = document.getElementById("nav-links")!;
+  const setOpen = (open: boolean) => {
+    links.classList.toggle("open", open);
+    toggle.classList.toggle("open", open);
+    navbar.classList.toggle("menu-open", open);
+    document.documentElement.classList.toggle("nav-locked", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+  links.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+      setOpen(false);
+      toggle.focus();
     }
   });
+  document.addEventListener("click", (event) => {
+    if (!navbar.contains(event.target as Node)) setOpen(false);
+  });
+  matchMedia("(min-width: 1001px)").addEventListener("change", (e) => e.matches && setOpen(false));
 
-  document.getElementById('nav-toggle')!.addEventListener('click', () => {
-    document.getElementById('nav-links')!.classList.toggle('open');
-    document.getElementById('nav-toggle')!.classList.toggle('open');
-  });
-  document.querySelectorAll('#nav-links a').forEach(a => {
-    a.addEventListener('click', () => {
-      document.getElementById('nav-links')!.classList.remove('open');
-      document.getElementById('nav-toggle')!.classList.remove('open');
-    });
-  });
+  const syncScrollState = () => {
+    navbar.classList.toggle("scrolled", window.scrollY > 12);
+  };
+  window.addEventListener("scroll", syncScrollState, { passive: true });
+  syncScrollState();
+
 </script>
 
 <style>
-  nav {
+  .skip-link {
     position: fixed;
-    top: 0; left: 0; right: 0;
+    left: 16px;
+    top: 0;
+    transform: translateY(-150%);
+    background: var(--text);
+    color: var(--text-inv);
+    padding: 12px 16px;
+    z-index: 300;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .skip-link:focus {
+    transform: translateY(0);
+    top: 12px;
+  }
+  #navbar {
+    position: fixed;
+    inset: 0 0 auto;
     z-index: 100;
-    height: 68px;
+    background: rgba(252, 252, 252, 0.92);
+    color: var(--text);
+    border-bottom: 1px solid rgba(18, 18, 19, 0.06);
+    transition:
+      background-color 280ms var(--ease-out),
+      border-color 280ms var(--ease-out),
+      color 280ms var(--ease-out);
+    --content:clamp(1120px,78vw,2600px);
+    --gutter:clamp(20px,5.6vw,104px);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    #navbar {
+      background: rgba(252, 252, 252, 0.93);
+      backdrop-filter: saturate(1.15) blur(16px);
+    }
+  }
+  #navbar.scrolled,
+  #navbar.menu-open {
+    border-bottom-color: var(--border);
+  }
+
+  .nav-inner {
+    max-width: calc(var(--content) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    min-height: calc(var(--nav-h) - 1px);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 6vw;
-    background: rgba(255,255,255,0.92);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(0,0,0,0.06);
-    transition: box-shadow 0.3s ease;
+    gap: 24px;
   }
-  nav.scrolled {
-    box-shadow: 0 1px 24px rgba(0,0,0,0.07);
-  }
-
   .nav-left {
     display: flex;
     align-items: center;
-    gap: 0;
+    gap: 16px;
+    min-width: 0;
   }
 
+  /* Pure Typographic Architectural Wordmark — canonical bilingual lockup */
   .nav-brand {
-    display: flex;
-    align-items: center;
+    display: inline-flex;
+    align-items: baseline;
     gap: 10px;
-    text-decoration: none;
-    color: var(--text);
-  }
-  .nav-logo-svg {
-    color: var(--text);
     flex-shrink: 0;
+    color: inherit;
+    text-decoration: none;
   }
-  .nav-brand-text {
-    font-size: 15px;
-    font-weight: 700;
+  .nav-wordmark {
+    font-family: var(--font-sans);
+    font-size: clamp(17px,1.1vw,26px);
+    font-weight: 620;
+    line-height: 1;
     letter-spacing: -0.02em;
-    color: var(--text);
   }
-
-  .nav-section-badge {
-    font-size: 11px;
-    font-family: var(--font-mono);
+  .nav-brand-sep {
+    display: inline-block;
+    width: 1px;
+    height: 12px;
+    background: rgba(26, 29, 27, 0.22);
+    transform: translateY(1px);
+    transition: background-color 220ms var(--ease-out);
+  }
+  .nav-brand-sub {
+    font:500 12px/1.35 var(--font-sans);
+    letter-spacing:-.01em;
     color: var(--text-3);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-left: 16px;
-    padding-left: 16px;
-    border-left: 1px solid var(--border-md);
-    opacity: 0;
-    transform: translateY(-3px);
-    transition: opacity 0.35s ease, transform 0.35s ease;
-    pointer-events: none;
-  }
-  .nav-section-badge.visible {
-    opacity: 1;
-    transform: none;
-  }
-
-  .nav-right {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    transition: color 220ms var(--ease-out);
   }
 
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: clamp(16px, 2vw, 30px);
     list-style: none;
   }
-
-  .nav-unis {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: 10px;
-  }
-  .nav-unis a {
-    display: flex;
-    align-items: center;
-    line-height: 0;
-  }
-  .nav-unis::before {
-    content: '';
-    width: 1px;
-    height: 14px;
-    background: var(--border-md);
-    flex-shrink: 0;
-  }
-  .nav-uni-logo {
-    width: auto;
-    object-fit: contain;
-    opacity: 0.7;
-    transition: opacity 0.2s;
-  }
-  .nav-uni-logo:hover { opacity: 1; }
-  .nav-uni-logo.nuist { height: 31px; }
-  .nav-uni-logo.ahjzu { height: 24px; }
   .nav-links a {
-    display: block;
-    padding: 7px 14px;
-    font-size: 14px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding-block: 0.4rem;
+    font-size: clamp(.875rem,.88vw,22px);
+    font-weight: 500;
+    letter-spacing: 0.01em;
     color: var(--text-2);
     text-decoration: none;
-    border-radius: var(--radius-pill);
-    transition: color 0.2s, background 0.2s;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    transition: color 180ms var(--ease-out);
   }
-  .nav-links a:hover {
-    color: var(--text);
-    background: rgba(0,0,0,0.05);
+  .nav-links a:not(.nav-cta)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms var(--ease-out);
   }
-  .nav-links a.active {
+  .nav-links a:hover,
+  .nav-links a[aria-current="page"] {
     color: var(--text);
-    background: rgba(0,0,0,0.05);
+  }
+  .nav-links a:not(.nav-cta):hover::after,
+  .nav-links a:not(.nav-cta)[aria-current="page"]::after {
+    transform: scaleX(1);
   }
   .nav-links a.nav-cta {
-    background: var(--text);
-    color: #fff;
-    padding: 7px 18px;
+    padding: 0.42rem 1.08rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background:#202023;
+    color:white;
+    transition:
+      background-color 180ms var(--ease-out),
+      color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      transform 160ms var(--ease-out);
   }
-  .nav-links a.nav-cta:hover {
-    background: #333;
-    color: #fff;
+  @media (hover: hover) and (pointer: fine) {
+    .nav-links a.nav-cta:hover {
+      background: var(--text);
+      color: var(--text-inv);
+      border-color: var(--text);
+    }
   }
-  .nav-links a.nav-cta.active {
-    background: var(--text);
-    color: #fff;
+  .nav-links a.nav-cta:active {
+    transform: scale(0.97);
   }
-
+  .nav-cta-arrow {
+    font-size: 0.8em;
+    opacity: 0.78;
+  }
+  .nav-links a > small {
+    display: none;
+  }
   .nav-toggle {
     display: none;
-    flex-direction: column;
-    gap: 5px;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
     background: none;
-    border: none;
+    border: 0;
     cursor: pointer;
-    padding: 4px;
-    width: 28px;
-    height: 22px;
-    justify-content: center;
+    position: relative;
   }
-  .nav-toggle span {
-    display: block;
-    height: 1.5px;
+  .nav-toggle > span {
+    position: absolute;
+    left: 11px;
+    width: 22px;
+    height: 1.8px;
     background: var(--text);
-    border-radius: 1px;
-    transition: transform 0.3s ease, opacity 0.3s ease;
-    transform-origin: center;
+    transition:
+      transform 240ms var(--ease-out),
+      top 240ms var(--ease-out),
+      width 240ms var(--ease-out),
+      background-color 240ms var(--ease-out);
+    top: 17px;
   }
-  .nav-toggle span:first-child { width: 22px; }
-  .nav-toggle span:last-child { width: 14px; }
-  .nav-toggle.open span:first-child {
-    transform: translateY(3.25px) rotate(45deg);
-    width: 20px;
+  .nav-toggle > span:last-child {
+    top: 25px;
+    width: 14px;
   }
-  .nav-toggle.open span:last-child {
-    transform: translateY(-3.25px) rotate(-45deg);
-    width: 20px;
+  .nav-toggle.open > span:first-child {
+    transform: rotate(45deg);
+    top: 21px;
+  }
+  .nav-toggle.open > span:last-child {
+    transform: rotate(-45deg);
+    top: 21px;
+    width: 22px;
   }
 
-  @media (max-width: 680px) {
-    .nav-unis { display: none; }
-    nav { height: 60px; }
-    .nav-section-badge { display: none; }
+  @media (max-width: 1180px) and (min-width: 1001px) {
+    .nav-inner {
+      gap: 14px;
+    }
+    .nav-links {
+      gap: 14px;
+    }
+    .nav-links a {
+      font-size: 0.84rem;
+    }
+    .nav-links a.nav-cta {
+      padding: 0.38rem 0.9rem;
+    }
+  }
+  @media (max-width: 1080px) and (min-width: 1001px) {
+    .nav-brand-sep,
+    .nav-brand-sub {
+      display: none;
+    }
+  }
+  @media (max-width: 1000px) {
+    .nav-toggle {
+      display: block;
+    }
     .nav-links {
       display: none;
-      position: fixed;
-      top: 60px; left: 0; right: 0;
-      background: rgba(255,255,255,0.98);
-      backdrop-filter: blur(30px);
-      -webkit-backdrop-filter: blur(30px);
-      flex-direction: column;
-      align-items: stretch;
-      padding: 12px 6vw 20px;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: calc(100dvh - var(--nav-h));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: #f7f6f2;
+      color: var(--text);
+      padding: 16px var(--gutter) 44px;
       gap: 0;
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .nav-links.open {
+      display: flex;
+    }
+    .nav-links a,
+    .nav-links a.nav-cta {
+      width: 100%;
+      justify-content: space-between;
+      padding: 18px 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
       border-bottom: 1px solid var(--border);
     }
-    .nav-links.open { display: flex; }
-    .nav-links a { padding: 14px 0; font-size: 17px; border-radius: 0; }
-    .nav-links a.nav-cta {
-      margin-top: 12px;
-      padding: 12px 20px;
-      border-radius: var(--radius-pill);
-      text-align: center;
+    .nav-cta-arrow {
+      display: none;
     }
-    .nav-toggle { display: flex; }
-    .nav-brand-text { font-size: 14px; }
+    .nav-links a > small {
+      display: block;
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--text-3);
+    }
+  }
+  @media (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
+    .nav-links.open li {
+      animation: menu-item 340ms var(--ease-out) both;
+      animation-delay: calc(var(--i) * 35ms);
+    }
+  }
+  @keyframes menu-item {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @media (max-width: 540px) {
+    .nav-brand-sep,
+    .nav-brand-sub {
+      display: none;
+    }
+  }
+</style>
+<style is:global>
+  html.nav-locked {
+    overflow: hidden;
   }
 </style>

@@ -2,16 +2,22 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import { parse as parseToml } from 'smol-toml';
 
+const apiProxy = {
+  '/api': {
+    target: process.env.PAPERS_API_DEV_TARGET || 'http://127.0.0.1:8000',
+    changeOrigin: true,
+  },
+};
+
 export default defineConfig({
+  outDir: process.env.ASTRO_OUT_DIR || './dist',
   integrations: [react()],
   vite: {
     server: {
-      proxy: {
-        '/api': {
-          target: process.env.PAPERS_API_DEV_TARGET || 'http://localhost:8000',
-          changeOrigin: true,
-        },
-      },
+      proxy: apiProxy,
+    },
+    preview: {
+      proxy: apiProxy,
     },
     plugins: [{
       name: 'vite-toml',

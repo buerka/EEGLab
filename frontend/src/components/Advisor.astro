@@ -1,0 +1,58 @@
+---
+import { advisor } from "../data/group";
+import { advisorBioMore, advisorFacts, advisorFigures } from "../data/source-extras";
+---
+
+<div class="group-advisor">
+  <figure class="advisor-figure">
+    <span class="portrait">
+      <img src={advisor.photo} alt="严颖老师肖像" width="248" height="298" loading="lazy" />
+    </span>
+    <figcaption>严颖 · 南京信息工程大学自动化学院</figcaption>
+  </figure>
+  <div class="advisor-text">
+    <p class="kicker">课题组负责人</p>
+    <h2>{advisor.name} <span class="en" lang="en">{advisor.nameEn}</span></h2>
+    <p class="advisor-role">{advisor.affiliation} · {advisor.role}</p>
+    <p class="advisor-bio">严颖，{advisor.biography}</p>
+    <p class="advisor-bio-more">{advisorBioMore[0]}</p>
+  </div>
+  <div class="advisor-record">
+    <p>{advisorBioMore[1]}</p>
+    <dl class="figures advisor-figures">
+      {advisorFigures.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd class="tnum"><span data-count={f.value}>{f.value}</span>{f.suffix}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="figures-note">统计口径：以上论文、授权发明专利与学术荣誉均为课题组负责人公开履历累计记录。</p>
+    <dl class="advisor-facts">
+      {advisorFacts.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+      <div>
+        <dt>研究兴趣</dt>
+        <dd>
+          <ul class="tag-list">{advisor.interests.map((tag) => <li>{tag}</li>)}</ul>
+        </dd>
+      </div>
+      <div>
+        <dt>办公地点</dt>
+        <dd>{advisor.office}</dd>
+      </div>
+      <div>
+        <dt>电子邮箱</dt>
+        <dd><a href={`mailto:${advisor.email}`}>{advisor.email}</a></dd>
+      </div>
+    </dl>
+    <div class="advisor-links">
+      <a class="btn" href={advisor.homepage} target="_blank" rel="noopener noreferrer">官方个人主页 <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href={advisor.scholar} target="_blank" rel="noopener noreferrer">Google Scholar <span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</div>

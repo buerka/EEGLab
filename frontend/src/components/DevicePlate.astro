@@ -1,0 +1,161 @@
+---
+import { getLabPlateVariants } from "../data/lab-media";
+
+interface Props { slug: string; title: string; }
+const { slug, title } = Astro.props;
+const views = getLabPlateVariants(slug, title);
+---
+<figure class="device-plate" data-plate-slug={slug}>
+  <div class="device-views">
+    {views.map((v, i) => (
+      <img
+        src={v.src}
+        alt={`${title} · ${v.label}`}
+        aria-hidden={i !== 0 ? "true" : "false"}
+        class:list={[{ current: i === 0 }]}
+        loading={i === 0 ? "eager" : "lazy"}
+        width="620"
+        height="560"
+      />
+    ))}
+  </div>
+  <figcaption>
+    <div class="plate-meta">
+      <span class="plate-title">{title}</span>
+      <span class="plate-desc" data-plate-caption>{views[0].caption}</span>
+    </div>
+    <div class="plate-switch" role="group" hidden aria-label="选择研究图版">
+      {views.map((v, i) => (
+        <button
+          type="button"
+          data-plate-mode={v.mode}
+          data-caption={v.caption}
+          aria-pressed={i === 0 ? "true" : "false"}
+        >
+          {v.label}
+        </button>
+      ))}
+    </div>
+  </figcaption>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>(".device-plate").forEach((plate) => {
+    const controls = plate.querySelector<HTMLElement>(".plate-switch")!;
+    const images = [...plate.querySelectorAll<HTMLImageElement>("img")];
+    const buttons = [...controls.querySelectorAll<HTMLButtonElement>("button")];
+    const captionEl = plate.querySelector<HTMLElement>("[data-plate-caption]");
+    controls.hidden = false;
+    const initial = new URLSearchParams(location.search).get("view");
+    buttons.forEach((b, index) =>
+      b.addEventListener("click", () => {
+        buttons.forEach((button, i) => {
+          button.setAttribute("aria-pressed", String(i === index));
+          images[i].classList.toggle("current", i === index);
+          images[i].setAttribute("aria-hidden", String(i !== index));
+        });
+        if (captionEl && b.dataset.caption) captionEl.textContent = b.dataset.caption;
+        document.querySelectorAll<HTMLAnchorElement>(".dir-nav-item").forEach(link => {
+          link.search = b.dataset.plateMode === "composition" ? "?view=composition" : "";
+        });
+      }),
+    );
+    if (initial === "composition") buttons.find(b => b.dataset.plateMode === initial)?.click();
+  });
+</script>
+<style>
+  .device-plate {
+    margin: 0;
+    min-width: 0;
+  }
+  .device-views {
+    position: relative;
+    aspect-ratio: 1.35;
+    background: #fff;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-1);
+    overflow: hidden;
+  }
+  .device-views img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6%;
+    opacity: 0;
+  }
+  .device-views img.current {
+    opacity: 1;
+  }
+  figcaption {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding-top: 0.85rem;
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+  }
+  .plate-meta {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+  .plate-title {
+    color: var(--text-2);
+  }
+  .plate-title strong {
+    font-weight: 600;
+    color: var(--pine, var(--text));
+  }
+  .plate-desc {
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--text-3);
+  }
+  .plate-switch {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: rgb(255 255 255 / 0.82);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .plate-switch[hidden] {
+    display: none;
+  }
+  :global(.js-reveal) .plate-switch[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+  }
+  button {
+    min-height: 36px;
+    padding: 0.3rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: var(--fs-xs);
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    background: var(--pine, var(--text));
+    color: #fff;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    img {
+      transition:
+        opacity 380ms var(--ease-std),
+        transform 600ms var(--ease-out);
+      transform: scale(0.97);
+    }
+    img.current {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import { directions } from "../data/group";
+import ResearchGlyph from "./ResearchGlyph.astro";
+import { researchTaglines } from "../data/source-extras";
+---
+
+<div class="research-overview">
+  {directions.map((r, i) => (
+    <article class:list={["field", { "field-feature": i === 1 }]} id={r.id}>
+      <header class="field-head">
+        <span class="field-number tnum" aria-hidden="true">{r.no}</span>
+        <div>
+          <p class="field-tagline">{researchTaglines[i]}</p>
+          <h3>{r.title}</h3>
+          <p class="field-en" lang="en">{r.en}</p>
+        </div>
+      </header>
+      <div class="field-body">
+        <p>{r.desc}</p>
+        <ul class="tag-list" aria-label="关键词">
+          {r.tags.map((tag) => <li>{tag}</li>)}
+        </ul>
+        {i === 1 && (
+          <a class="link" href="/research/brain-computer-interface">
+            金牛湖脑机实验室 · 研究与平台 <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+      {i === 1 ? (
+        <a class="field-photo" href="/research/brain-computer-interface" aria-label="进入脑机接口研究平台">
+          <span class="field-photo-frame">
+            <img src="/images/achievements/demo-eeg-monitor.webp" alt="实验人员在监视器上观察脑电信号" loading="lazy" width="660" height="440" />
+          </span>
+          <span class="field-photo-cap">脑机实验室实拍 · 进入平台 ↗</span>
+        </a>
+      ) : (
+        <div class="field-trace">
+          <ResearchGlyph index={i} />
+        </div>
+      )}
+    </article>
+  ))}
+</div>

@@ -1,0 +1,207 @@
+/* ─────────────────────────────────────────────────────────────
+   Unified Motion Language — GPU-Composited CSS Layer
+   Complements Motion for React (`motion@15`) spring primitives.
+   - Distinct entrance choreography per content role (never identical fades)
+   - Masked editorial line rise for hero display type
+   - Optical clip-path curtain unveil for photography & plates
+   - Strict `prefers-reduced-motion` collapse (instant visibility, zero motion)
+   ───────────────────────────────────────────────────────────── */
+
+@keyframes hero-mask-rise {
+  from {
+    transform: translateY(106%);
+    opacity: 0.01;
+  }
+  to {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+@keyframes editorial-settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes plate-unveil {
+  from {
+    clip-path: inset(0 0 14% 0);
+    opacity: 0.25;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@keyframes draw-trace {
+  from {
+    clip-path: inset(-12px 100% -12px 0);
+  }
+  to {
+    clip-path: inset(-12px 0 -12px 0);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the shared navigation stationary across document loads. */
+  main:not(:has(#hero)) { animation:page-entry 180ms ease-out }
+  @keyframes page-entry { from { opacity:.65 } to { opacity:1 } }
+  /* ── Hero Choreography (non-uniform overlapping beats, total ≤ 760ms) ── */
+  .hero-eyebrow {
+    animation: editorial-settle 460ms 40ms var(--ease-out) both;
+  }
+  .hero-line > span {
+    display: inline-block;
+    animation: hero-mask-rise 680ms 90ms var(--ease-out) both;
+  }
+  .hero-en-line > span {
+    display: inline-block;
+    animation: hero-mask-rise 680ms 165ms var(--ease-out) both;
+  }
+  .hero-statement {
+    animation: editorial-settle 560ms 240ms var(--ease-out) both;
+  }
+  .hero-actions {
+    animation: editorial-settle 540ms 310ms var(--ease-out) both;
+  }
+  .status-dot {
+    animation: pulse-soft 2.6s ease-in-out infinite;
+  }
+
+  /* ── Dual-row image wall (offscreen paused + hover paused) ── */
+  .wall-track {
+    animation: marquee 84s linear infinite paused;
+  }
+  .wall-row.reverse .wall-track {
+    animation-direction: reverse;
+    animation-duration: 102s;
+  }
+  .image-wall:not(.is-looping) .wall-track {
+    animation: none;
+  }
+  .image-wall.is-live:not(.is-paused):not(:hover) .wall-track {
+    animation-play-state: running;
+  }
+
+  /* ── Reversible & directional scroll reveals ── */
+  .js-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 540ms var(--ease-out),
+      transform 620ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+  .js-reveal [data-reveal="unveil"] {
+    transform: none;
+    clip-path: inset(0 0 12% 0);
+    transition:
+      opacity 500ms var(--ease-out),
+      clip-path 680ms var(--ease-in-out);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+  .js-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* Intro editorial spread keeps container opacity 1 and choreographs children */
+  .js-reveal .home-intro:not(.is-visible) {
+    opacity: 1;
+    transform: none;
+  }
+  .js-reveal .home-intro :is(.intro-statement, .intro-body) {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 560ms var(--ease-out),
+      transform 640ms var(--ease-out);
+  }
+  .js-reveal .home-intro .intro-body {
+    transition-delay: 110ms;
+  }
+  .js-reveal .home-intro.is-visible :is(.intro-statement, .intro-body) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Portrait & photo frames open cleanly with optical unveil (never filters on portrait img) */
+  .js-reveal .team-contact-sheet li.is-visible .portrait {
+    animation: plate-unveil 680ms var(--ease-in-out) both;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+
+  /* Inner pages compatibility */
+  .research-overview article.is-visible .field-trace svg {
+    animation: draw-trace 1000ms 120ms var(--ease-in-out) both;
+  }
+  .js-reveal .research-overview article:not(.is-visible),
+  .js-reveal .award-row:not(.is-visible),
+  .js-reveal .group-subsection > h3:not(.is-visible),
+  .js-reveal .ach-section > .section-header:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 480ms var(--ease-out),
+      transform 540ms var(--ease-out);
+  }
+  .js-reveal :is(.research-overview article, .award-row, .group-subsection > h3, .ach-section > .section-header).is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Page mastheads */
+  .page-mast h1,
+  .group-header h1 {
+    animation: editorial-settle 240ms 0ms var(--ease-out) both;
+  }
+  .page-mast .masthead-lead,
+  .page-mast .page-links,
+  .group-header .masthead-lead {
+    animation: editorial-settle 280ms 0ms var(--ease-out) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .js-reveal [data-reveal],
+  .js-reveal .home-intro :is(.intro-statement, .intro-body) {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

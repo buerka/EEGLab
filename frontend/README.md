@@ -1,4 +1,10 @@
-# 网站前端
+# 统一官网前端
+
+首页在 `src/pages/index.astro` 中启用章节滚动，内页不加载翻页控制器。题头曲线见 `src/components/SignalField.astro`，交互约定见[设计规范](../docs/design-guidelines.md)。七个方向、团队、招生和静态代表论文由 `src/data/group.ts` 汇集，金牛湖实验室的专题图由 `src/data/lab-media.ts` 配置。
+
+论文目录默认请求 `/api/group/papers`。前端独立预览可在本目录运行 `npm run dev`，本地 API 默认代理到 8000 端口。运行 `node --test tests/*.test.mjs` 检查页面、交互和数据契约。
+
+## 原实验室站点记录
 
 腾讯云国内站从**仓库根目录**导入 Makers，使用根目录的 `edgeone.json` 和 `npm run build`，
 同步部署 Python API。正式站点：[eeg.yanyinglab.cn](https://eeg.yanyinglab.cn)。详见 [部署指南](../docs/tencent-makers.md) 和 [生产记录](../docs/tencent-production.md)。文档核对日期：2026-09-06。

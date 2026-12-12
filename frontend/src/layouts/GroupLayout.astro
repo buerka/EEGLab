@@ -1,0 +1,37 @@
+---
+import Layout from "./Layout.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  embeddedFooter?: boolean;
+}
+const { title, description } = Astro.props;
+---
+
+<Layout title={title === "严颖课题组" ? "严颖课题组 · Yan Ying Research Group" : `${title} · 严颖课题组`} description={description}>
+  <Nav />
+  <main tabindex="-1" id="main-content" class="group-page">
+    <slot />
+  </main>
+  {!Astro.props.embeddedFooter && <Footer />}
+</Layout>
+
+<style is:global>
+  @media(min-width:1436px) {
+    body:has(.group-page), #main-content.group-page { --content:clamp(1120px,78vw,2600px) }
+    .group-page:not(:has(#hero)) { font-size:clamp(16px,1vw,24px) }
+    .site-footer { font-size:clamp(15px,.95vw,22px) }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    #navbar { view-transition-name:site-navigation }
+    .mentor-story > img, .advisor-figure .portrait img { view-transition-name:advisor-portrait }
+    ::view-transition-group(advisor-portrait) { animation-duration:460ms; animation-timing-function:cubic-bezier(.22,.75,.18,1) }
+    ::view-transition-group(root) { animation-duration:220ms }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none }
+  }
+</style>

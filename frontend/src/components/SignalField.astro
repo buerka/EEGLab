@@ -1,0 +1,71 @@
+---
+// Abstract signal envelopes, drawn once at build time. No measurement data.
+const intervals = 22;
+const bands = Array.from({ length: intervals + 1 }, (_, i) => {
+  const t = i / intervals;
+  const phase = Math.sin(t * Math.PI);
+  const summit = 1190 + 170*t;
+  const peak = 76 + 102*t - 26*phase;
+  return [
+    'M -80 ' + (220 + 36*t),
+    'C 155 ' + (158 + 116*t) + ' 320 ' + (276 - 89*t) + ' 532 ' + (247 - 45*t),
+    'C 904 ' + (192 + 108*t) + ' ' + (summit-216) + ' ' + peak + ' ' + summit + ' ' + peak,
+    'C ' + (summit+134) + ' ' + peak + ' 1440 ' + (193 - 104*t) + ' 1550 ' + (182 - 73*t),
+  ].join(' ');
+});
+---
+<svg data-signal viewBox="0 0 1440 290" preserveAspectRatio="none" aria-hidden="true" fill="none">
+  <g stroke="currentColor">
+    {bands.map((d,i) => <path d={d} stroke-opacity={0.24 + 0.42 * Math.abs(2*i/intervals - 1)}
+      stroke-width="0.8" vector-effect="non-scaling-stroke" />)}
+  </g>
+</svg>
+<style>
+  svg { width:100%; height:clamp(152px,18vw,280px); display:block; color:#706b60; overflow:visible }
+  @media (max-width:700px) { svg { width:122%; max-width:none; margin-left:-11% } }
+  @media (prefers-reduced-motion:no-preference) {
+    /* Move the composited surface, not the geometry of each non-scaling stroke. */
+    svg { animation:signal-drift 6s ease-in-out infinite alternate }
+    svg[data-resting] { animation-play-state:paused }
+  }
+  @keyframes signal-drift {
+    from { transform:translate3d(0,-.48%,0) }
+    to { transform:translate3d(0,.48%,0) }
+  }
+</style>
+
+<script>
+  const field = document.querySelector<SVGSVGElement>("[data-signal]");
+  const hero = field?.closest<HTMLElement>("#hero");
+  if (field && hero) {
+    const traces = Array.from(field.querySelectorAll("path"), path => ({
+      path, base: path.getAttribute("d")!
+    }));
+    const copy = hero.querySelector<HTMLElement>(".home-hero-copy")!;
+    // Fit the left span below the copy only when the layout changes.
+    function fitSignal() {
+      const box = field!.getBoundingClientRect();
+      if (!box.height) return;
+      const bottom = Math.max(...Array.from(copy.children, el => el.getBoundingClientRect().bottom));
+      const floor = (bottom + 18 - box.top) * 290 / box.height + 3;
+      for (const {path, base} of traces) {
+        path.setAttribute("d", base.replace(/(-?[0-9.]+) (-?[0-9.]+)/g, (pair, x, y) => {
+          if (Number(x) > 904) return pair;
+          // Ease control points away from the text without flattening the curve.
+          const delta = Number(y) - floor;
+          return x + " " + (floor + (delta + Math.hypot(delta, 30)) / 2).toFixed(2);
+        }));
+      }
+    }
+    const observer = new ResizeObserver(fitSignal);
+    observer.observe(copy);
+    observer.observe(field);
+    if ("IntersectionObserver" in window) {
+      // A strip behind the fixed header still intersects on the advisor page.
+      const threshold = 0.25;
+      new IntersectionObserver(([entry]) => {
+        entry.target.toggleAttribute("data-resting", entry.intersectionRatio < threshold);
+      }, { threshold }).observe(field);
+    }
+  }
+</script>

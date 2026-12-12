@@ -1,3 +1,9 @@
+# 统一官网后端
+
+/api/group/papers 先按研究者范围检查归属与排除，再筛选、计数、分页。/api/papers 保留原目录来源策略。HTTP 适配器共用参数验证；服务状态公开摘要，管理操作需要有效鉴权。同步发布校验起始版本，失败保留完整快照，重复初始化保留人工决定。
+
+已有独立备份副本可在 WSL 仓库根运行 `PYTHONPATH=backend .venv/bin/python scripts/check_publication_recovery.py /path/to/standalone-backup.db`。此工具只读检查数据库完整性、外键和研究者排除规则。生产数据验收需要另行授权取得备份。以下是原架构与运维背景。
+
 # 论文同步与访问统计后端
 
 生产站 [eeg.yanyinglab.cn](https://eeg.yanyinglab.cn) 使用腾讯云国内站。配置步骤见 [Makers + SCF + COS 指南](../docs/tencent-makers.md)，实际资源和验收见 [生产部署记录](../docs/tencent-production.md)。文档核对日期：2026-09-06。
